@@ -76,13 +76,13 @@ const teamMembers = [
   {
     id: 1,
     name: 'Trevor',
-    contribution: 'Wrote the Giants Castle Basement section of the game, Including the Ikea minigame, I was responible for loading the input.txt file and creating the linked list of game screens, checking the players input compared to the choices, and the games saving system. I also wrote all the code for the web interface of the game, and changed the display functions to support displaying on the web instead of the terminal, with assistance from an AI agent.',
+    contribution: 'Wrote the Giants Castle Basement section of the game, Including the Ikea minigame, I was responible for loading the input.txt file and creating the linked list of game screens, checking the players input compared to the choices, part of the inventory system, and the games saving system. I also wrote all the code for the web interface of the game, and changed the display functions to support displaying on the web instead of the terminal, with assistance from an AI agent.',
     socialLink: 'https://github.com/4treess'
   },
   {
     id: 2,
     name: 'Dustin',
-    contribution: 'Wrote the introduction sequence, and the hut section of the fractal forest sectiona of the game, coded the main function of the game, made the health system in the game, wrote code comments, fixed bugs other team members were struggling with, and wrote documentation for the game.',
+    contribution: 'Wrote the introduction sequence, and the hut section of the fractal forest sectiona of the game, coded the main function of the game, made the health system in the game, part of the inventory system, wrote code comments for most of the codebase, fixed bugs other team members were struggling with, and wrote documentation for the game.',
     socialLink: 'https://github.com/notchhill'
   },
   {
