@@ -5,8 +5,10 @@ import {
   Bean,
   CircleHelp,
   LoaderCircle,
+  PartyPopper,
   RefreshCw,
   Save,
+  Sparkles,
   Wifi,
   WifiOff,
   X
@@ -69,6 +71,39 @@ const parseInventory = (output) => {
 
   return items;
 };
+
+const teamMembers = [
+  {
+    id: 1,
+    name: 'Trevor',
+    contribution: 'Wrote the Giants Castle Basement section of the game, Including the Ikea minigame, I was responible for loading the input.txt file and creating the linked list of game screens, checking the players input compared to the choices, and the games saving system. I also wrote all the code for the web interface of the game, and changed the display functions to support displaying on the web instead of the terminal, with assistance from an AI agent.',
+    socialLink: 'https://github.com/4treess'
+  },
+  {
+    id: 2,
+    name: 'Dustin',
+    contribution: 'Wrote the introduction sequence, and the hut section of the fractal forest sectiona of the game, coded the main function of the game, made the health system in the game, wrote code comments, fixed bugs other team members were struggling with, and wrote documentation for the game.',
+    socialLink: 'https://github.com/notchhill'
+  },
+  {
+    id: 3,
+    name: 'Austin',
+    contribution: 'Wrote the Desert, Mirror Palace, and Glass Tunnels sections of the game. including the acid pits section of the game. They also wrote the puzzle in the Mirror Palace section of the game, and the display of the text on the screen, and any related functions to displaying the text to be more legible. They also helped port the game to linux machines, and polished the game a lot before the initial release of the game.',
+    socialLink: 'https://codeberg.org/Laxxius'
+  },
+  {
+    id: 4,
+    name: 'Robert',
+    contribution: 'Wrote the Giants Castle kitchen sections of the game, and all interactions with lumos. They were responsible for the distruction of the linked list after the game concludes. They were also responsible to make the text display in different colours on windows, and clearing the screen on every option typed in, and made the game run on windows machines.',
+    socialLink: 'https://github.com/remagdanz'
+  },
+  {
+    id: 5,
+    name: 'Lucas ',
+    contribution: 'Wrote the bathroom section of the Giants Castle, and a bit of the fractal forest section of the game. They were responsible for searching for the game screens in the input',
+    socialLink: 'https://github.com/71542'
+  }
+];
 
 const responseError = async (response, fallback) => {
   try {
@@ -146,14 +181,18 @@ export default function App() {
   const [isConnected, setIsConnected] = useState(true);
   const [gameDone, setGameDone] = useState(false);
   const [error, setError] = useState('');
+  const [pathname, setPathname] = useState(window.location.pathname);
   const cursor = useRef(0);
   const outputRef = useRef('');
   const lastNonHelpScene = useRef('');
   const inventoryOpenRef = useRef(inventoryOpen);
+  const skipVictoryRedirect = useRef(false);
   const inputRef = useRef(null);
   const choicesRef = useRef(null);
   const [hasChoiceOverflow, setHasChoiceOverflow] = useState(false);
   const screen = parseScreen(output);
+  const isCreditsPage = pathname === '/credits';
+  const isVictoryScreen = screen.narrative.startsWith('Congratulations, you won the game!!');
   const savedScreen = parseScreen(inventoryScene);
   const visibleScreen = inventoryOpen ? savedScreen : screen;
   const isHelpScreen = visibleScreen.isHelpScreen;
@@ -162,6 +201,27 @@ export default function App() {
   const inventoryReady = output.length > 0 && !output.includes('HP:');
   const inventoryBusy = isSending || inventoryActionPending;
   inventoryOpenRef.current = inventoryOpen;
+
+  const navigateTo = (path, replace = false) => {
+    if (window.location.pathname !== path) {
+      window.history[replace ? 'replaceState' : 'pushState']({}, '', path);
+    }
+    setPathname(path);
+  };
+
+  useEffect(() => {
+    const handlePopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (isVictoryScreen) {
+      if (!skipVictoryRedirect.current) navigateTo('/credits', true);
+    } else {
+      skipVictoryRedirect.current = false;
+    }
+  }, [isVictoryScreen]);
 
   useEffect(() => {
     const choicesElement = choicesRef.current;
@@ -349,6 +409,21 @@ export default function App() {
     void sendInput('save');
   };
 
+  const returnToGame = async () => {
+    if (!isVictoryScreen) {
+      navigateTo('/');
+      return;
+    }
+
+    skipVictoryRedirect.current = true;
+    navigateTo('/');
+    const accepted = await sendInput('title');
+    if (!accepted) {
+      skipVictoryRedirect.current = false;
+      navigateTo('/credits');
+    }
+  };
+
   const toggleSavePanel = () => {
     if (savePanelOpen) {
       setSavePanelOpen(false);
@@ -391,32 +466,45 @@ export default function App() {
   return (
     <div className="flex h-[100dvh] min-h-[30rem] flex-col overflow-hidden bg-[#09090b] font-sans text-slate-100">
       <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#09090b]/95 px-4 py-3 backdrop-blur sm:px-8">
-        <button
-          type="button"
-          onClick={() => void sendInput('title')}
-          disabled={isSending || inventoryActionPending || gameDone}
-          aria-label="Return to title screen"
-          className="flex items-center gap-3 rounded-xl text-left transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
-            <Bean size={20} />
-          </span>
-          <div>
-            <p className="text-sm font-semibold tracking-wide text-white sm:text-base">Beanz 2.0</p>
-            <p className="hidden text-xs text-slate-500 min-[360px]:block">A text adventure</p>
+        {isCreditsPage ? (
+          <div className="flex items-center gap-3 rounded-xl text-left">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+              <Bean size={20} />
+            </span>
+            <div>
+              <p className="text-sm font-semibold tracking-wide text-white sm:text-base">Beanz 2.0</p>
+              <p className="hidden text-xs text-slate-500 min-[360px]:block">A text adventure</p>
+            </div>
           </div>
-        </button>
-        <div className="flex items-center gap-3">
+        ) : (
           <button
             type="button"
-            onClick={toggleHelp}
-            disabled={isSending || inventoryActionPending || gameDone}
-            aria-label={isHelpScreen ? 'Close help' : 'Help'}
-            className="flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-violet-400/50 hover:text-white disabled:opacity-50 xl:hidden"
+            onClick={() => navigateTo('/credits')}
+            aria-label="View project credits"
+            className="flex items-center gap-3 rounded-xl text-left transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
           >
-            {isHelpScreen ? <X size={15} /> : <CircleHelp size={15} />}
-            <span className="hidden min-[360px]:inline">{isHelpScreen ? 'Close help' : 'Help'}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+              <Bean size={20} />
+            </span>
+            <div>
+              <p className="text-sm font-semibold tracking-wide text-white sm:text-base">Beanz 2.0</p>
+              <p className="hidden text-xs text-slate-500 min-[360px]:block">A text adventure</p>
+            </div>
           </button>
+        )}
+        <div className="flex items-center gap-3">
+          {!isCreditsPage && (
+            <button
+              type="button"
+              onClick={toggleHelp}
+              disabled={isSending || inventoryActionPending || gameDone}
+              aria-label={isHelpScreen ? 'Close help' : 'Help'}
+              className="flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-violet-400/50 hover:text-white disabled:opacity-50 xl:hidden"
+            >
+              {isHelpScreen ? <X size={15} /> : <CircleHelp size={15} />}
+              <span className="hidden min-[360px]:inline">{isHelpScreen ? 'Close help' : 'Help'}</span>
+            </button>
+          )}
           <div className={`flex items-center gap-2 text-xs ${isConnected ? 'text-emerald-300' : 'text-amber-300'}`} role="status">
             {isConnected ? <Wifi size={15} /> : <WifiOff size={15} />}
             <span className="hidden sm:inline">
@@ -426,6 +514,72 @@ export default function App() {
         </div>
       </header>
 
+      {isCreditsPage ? (
+        <main className="mx-auto flex min-h-0 w-full max-w-[96rem] flex-1 flex-col gap-3 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5 xl:px-8 xl:py-6">
+          {isVictoryScreen && (
+            <p className="mx-auto w-full max-w-5xl rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-center text-sm leading-6 text-amber-100 sm:px-6 sm:text-base">
+              {screen.narrative}
+            </p>
+          )}
+          <div className="mx-auto flex min-h-0 w-full max-w-[96rem] flex-1 flex-col gap-3 xl:flex-row xl:gap-4">
+            <aside aria-hidden="true" className="hidden shrink-0 self-stretch xl:flex xl:w-40 xl:flex-col xl:items-center xl:justify-center xl:gap-8">
+              <PartyPopper className="h-10 w-10 -rotate-12 text-amber-300/80" />
+              <Bean className="h-8 w-8 rotate-12 text-violet-300/80" />
+              <Sparkles className="h-9 w-9 text-emerald-300/80" />
+              <Bean className="h-7 w-7 -rotate-12 text-rose-300/80" />
+            </aside>
+            <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] shadow-2xl shadow-black/30">
+              <div className="shrink-0 border-b border-white/10 px-4 py-3 sm:px-5 lg:px-7">
+                <h1 className="text-sm font-semibold uppercase tracking-[0.18em] text-violet-300">Credits</h1>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-6">
+                <div className="mx-auto grid w-full max-w-3xl gap-3 sm:grid-cols-2">
+                  {teamMembers.map((member) => (
+                    <div key={member.id} className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                      <h2 className="font-semibold text-white">{member.name}</h2>
+                      <p className="mt-2 text-sm leading-6 text-slate-400">
+                        Contributions: <span className="text-slate-300">{member.contribution}</span>
+                      </p>
+                      <p className="mt-2 text-sm text-slate-400">
+                        Their github / codeberg:{' '}
+                        {/^https?:\/\//i.test(member.socialLink) ? (
+                          <a
+                            href={member.socialLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-violet-300 underline decoration-violet-300/40 underline-offset-2"
+                          >
+                            {member.socialLink}
+                          </a>
+                        ) : (
+                          <span className="text-violet-300">[add link]</span>
+                        )}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <aside aria-hidden="true" className="hidden shrink-0 self-stretch xl:flex xl:w-40 xl:flex-col xl:items-center xl:justify-center xl:gap-8">
+              <Bean className="h-8 w-8 -rotate-12 text-rose-300/80" />
+              <Sparkles className="h-9 w-9 text-emerald-300/80" />
+              <Bean className="h-7 w-7 rotate-12 text-violet-300/80" />
+              <PartyPopper className="h-10 w-10 rotate-12 text-amber-300/80" />
+            </aside>
+          </div>
+          <div className="mx-auto w-full max-w-[96rem] shrink-0">
+            <button
+              type="button"
+              onClick={() => void returnToGame()}
+              disabled={isSending}
+              className="w-full rounded-2xl border border-violet-400/40 bg-violet-500/15 px-4 py-3 text-left font-semibold text-violet-100 transition hover:border-violet-300/70 hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Back to game
+            </button>
+          </div>
+        </main>
+      ) : (
+      <>
       <main className="mx-auto flex min-h-0 w-full max-w-[96rem] flex-1 flex-col gap-3 px-3 py-3 sm:px-6 sm:py-5 xl:flex-row xl:gap-4 xl:px-8 xl:py-6">
         <aside className={`hidden shrink-0 self-start xl:flex ${savePanelOpen ? 'w-64' : 'w-40'}`}>
           <div className="w-full rounded-2xl border border-white/10 bg-white/[0.03] p-3">
@@ -473,9 +627,15 @@ export default function App() {
 
         <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] shadow-2xl shadow-black/30">
           <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-b border-white/10 px-3 py-3 sm:px-5 lg:px-7 xl:flex xl:justify-between">
-            <p className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-normal text-violet-300 sm:text-sm sm:tracking-[0.18em]">
+            <button
+              type="button"
+              onClick={() => void sendInput('title')}
+              disabled={isSending || inventoryActionPending || gameDone}
+              aria-label="Go to the title screen"
+              className="whitespace-nowrap text-left text-[9px] font-semibold uppercase tracking-normal text-violet-300 disabled:cursor-not-allowed sm:text-sm sm:tracking-[0.18em]"
+            >
               Current scene
-            </p>
+            </button>
             <button
               type="button"
               onClick={toggleInventory}
@@ -633,6 +793,8 @@ export default function App() {
         </div>
         {error && <p className="mt-2 text-sm text-red-300" role="alert">{error}</p>}
       </form>
+      </>
+      )}
     </div>
   );
 }
