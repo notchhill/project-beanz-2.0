@@ -1,12 +1,2 @@
-GC05600
+LS00100
 100
-beanstalkbean
-Key
-5
-A bean that can be planted, and it will immediately grow a "small" beanstalk.
-0
-0
-
-
-
-

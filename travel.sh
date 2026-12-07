@@ -1,4 +1,4 @@
-#!bin/bash
+#!/usr/bin/bash
 
 #######################################################
 ##                    USER MANUAL                    ##
@@ -22,12 +22,12 @@ basement="enter talk bean explore chair push look lumos ask explore"            
 bathroom="broom rug broom dryer vent"                                                    # warps the player to Bathroom
 kitchen2="crawl sink climb climb"                                                        # warps the player to Kitchen Part 2
 log="plant dirt water plant climb beanstalk descend"                                     # warps the player to Hollowed-Out Log
-treehouse="confront quest thank"                                                         # warps the player to Treehouse
+treehouse="cross confront quest thank"                                                         # warps the player to Treehouse
 hut="ask bow throne warrior wizard map"                                                  # warps the player to The Hut
 desert="shed shovel stick search trowel marked desert"                                   # warps the player to Desert
-palace="west west palace"                                                                # warps the player to Mirror Palace
-tunnels="door lights two switch back lights three switch back lights four switch down"   # warps the player to Glass Tunnels
-end="forward forward bean escape walk jump next slam next next return"                   # warps the player to Beancouver (end)
+palace="west west enter"                                                                # warps the player to Mirror Palace
+tunnels="enter lights two switch back lights three switch back lights four switch down"   # warps the player to Glass Tunnels
+end="forward forward bean escape run leap next smash next next home give give give feast"  # warps the player to Beancouver (end)
 
 path+=" ${kitchen}"
 if [ $1 == "kitchen" ]; then
